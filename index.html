@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immersive 3D Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#6C63FF',
+                        secondary: '#2A2A2A',
+                        dark: '#0F172A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Utilities */
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-nav {
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 3D Tilt Card Base Styles */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            transition: transform 0.1s;
+        }
+        
+        .tilt-content {
+            transform: translateZ(20px);
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(to right, #4f46e5, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 3D Background Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <a href="#" class="text-2xl font-bold tracking-tighter hover:text-indigo-400 transition-colors">
+                        ALEX<span class="text-indigo-500">.DEV</span>
+                    </a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#home" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                        <a href="#about" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                        <a href="#projects" class="hover:text-indigo-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Projects</a>
+                        <a href="#contact" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-sm font-medium transition-all transform hover:scale-105">Hire Me</a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="hidden md:hidden glass bg-gray-900" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Home</a>
+                <a href="#about" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">About</a>
+                <a href="#projects" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Projects</a>
+                <a href="#contact" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative px-4 pt-16">
+        <div class="max-w-7xl mx-auto text-center z-10">
+            <h2 class="text-indigo-400 font-medium tracking-wide mb-4 animate-bounce">HELLO WORLD</h2>
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 tracking-tight">
+                I'm <span class="text-gradient">Alex Morgan</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Creative Developer & UI/UX Designer crafting immersive digital experiences with code and creativity.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#projects" class="px-8 py-4 rounded-full bg-white text-black font-bold hover:bg-gray-200 transition-all transform hover:-translate-y-1 shadow-lg shadow-white/20">
+                    View Work
+                </a>
+                <a href="#contact" class="px-8 py-4 rounded-full border border-white/20 hover:bg-white/10 transition-all backdrop-blur-sm">
+                    Contact Me
+                </a>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-pulse">
+            <i class="fas fa-chevron-down text-2xl text-gray-500"></i>
+        </div>
+    </section>
+
+    <!-- About & Skills Section -->
+    <section id="about" class="py-20 px-4 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- 3D Tilt Image/Card -->
+                <div class="tilt-wrapper relative group reveal">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+                    <div class="relative glass rounded-2xl p-8 tilt-card" id="about-card">
+                        <div class="tilt-content">
+                            <h3 class="text-2xl font-bold mb-4">About Me</h3>
+                            <p class="text-gray-400 mb-6 leading-relaxed">
+                                I specialize in building exceptional digital experiences. Currently, I'm focused on building accessible, human-centered products at Upstatement. I bridge the gap between design and engineering.
+                            </p>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h4 class="text-indigo-400 font-bold text-4xl mb-1">5+</h4>
+                                    <p class="text-sm text-gray-500">Years Experience</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-purple-400 font-bold text-4xl mb-1">50+</h4>
+                                    <p class="text-sm text-gray-500">Projects Completed</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <div class="reveal delay-200">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-8">My <span class="text-gradient">Tech Stack</span></h2>
+                    <div class="space-y-6">
+                        <!-- Skill Item -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Frontend (React, Vue, Three.js)</span>
+                                <span class="text-indigo-400">95%</span>
+                            </div>
+                            <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 w-[95%]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Backend (Node, Python, Go)</span>
+                                <span class="text-indigo-400">85%</span>
+                            </div>
+                            <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 w-[85%]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">UI/UX Design (Figma, Blender)</span>
+                                <span class="text-indigo-400">90%</span>
+                            </div>
+                            <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 w-[90%]"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tech Icons -->
+                    <div class="flex flex-wrap gap-4 mt-8">
+                        <span class="glass px-4 py-2 rounded-lg text-sm hover:bg-white/10 cursor-default transition-colors"><i class="fab fa-react text-blue-400 mr-2"></i>React</span>
+                        <span class="glass px-4 py-2 rounded-lg text-sm hover:bg-white/10 cursor-default transition-colors"><i class="fab fa-js text-yellow-400 mr-2"></i>JavaScript</span>
+                        <span class="glass px-4 py-2 rounded-lg text-sm hover:bg-white/10 cursor-default transition-colors"><i class="fab fa-html5 text-orange-500 mr-2"></i>HTML5</span>
+                        <span class="glass px-4 py-2 rounded-lg text-sm hover:bg-white/10 cursor-default transition-colors"><i class="fas fa-cube text-white mr-2"></i>Three.js</span>
+                        <span class="glass px-4 py-2 rounded-lg text-sm hover:bg-white/10 cursor-default transition-colors"><i class="fab fa-git-alt text-red-500 mr-2"></i>Git</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl md:text-5xl font-bold mb-12 text-center reveal">Featured <span class="text-gradient">Projects</span></h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Project Card 1 -->
+                <div class="tilt-card-project glass rounded-xl overflow-hidden group hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 reveal">
+                    <div class="h-48 bg-gray-800 relative overflow-hidden">
+                        <!-- Mockup CSS Art -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-gray-900 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                            <i class="fas fa-rocket text-6xl text-white/20"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
+                            <button class="p-2 bg-white rounded-full text-black hover:bg-indigo-500 hover:text-white transition-colors"><i class="fab fa-github"></i></button>
+                            <button class="p-2 bg-white rounded-full text-black hover:bg-indigo-500 hover:text-white transition-colors"><i class="fas fa-external-link-alt"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-white">Space Explorer</h3>
+                        <p class="text-gray-400 text-sm mb-4">A 3D visualization of the solar system using Three.js and WebGL.</p>
+                        <div class="flex gap-2">
+                            <span class="text-xs font-medium px-2 py-1 rounded bg-indigo-500/20 text-indigo-300">Three.js</span>
+                            <span class="text-xs font-medium px-2 py-1 rounded bg-indigo-500/20 text-indigo-300">React</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 2 -->
+                <div class="tilt-card-project glass rounded-xl overflow-hidden group hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 reveal delay-100">
+                    <div class="h-48 bg-gray-800 relative overflow-hidden">
+                         <div class="absolute inset-0 bg-gradient-to-br from-purple-900 to-gray-900 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                            <i class="fas fa-shopping-bag text-6xl text-white/20"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
+                            <button class="p-2 bg-white rounded-full text-black hover:bg-indigo-500 hover:text-white transition-colors"><i class="fab fa-github"></i></button>
+                            <button class="p-2 bg-white rounded-full text-black hover:bg-indigo-500 hover:text-white transition-colors"><i class="fas fa-external-link-alt"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-white">E-Commerce AI</h3>
+                        <p class="text-gray-400 text-sm mb-4">AI-powered shopping assistant that recommends products based on mood.</p>
+                        <div class="flex gap-2">
+                            <span class="text-xs font-medium px-2 py-1 rounded bg-purple-500/20 text-purple-300">Python</span>
+                            <span class="text-xs font-medium px-2 py-1 rounded bg-purple-500/20 text-purple-300">TensorFlow</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 3 -->
+                <div class="tilt-card-project glass rounded-xl overflow-hidden group hover:shadow-2xl hover:shadow-pink-500/20 transition-all duration-300 reveal delay-200">
+                    <div class="h-48 bg-gray-800 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-pink-900 to-gray-900 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                            <i class="fas fa-gamepad text-6xl text-white/20"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
+                            <button class="p-2 bg-white rounded-full text-black hover:bg-indigo-500 hover:text-white transition-colors"><i class="fab fa-github"></i></button>
+                            <button class="p-2 bg-white rounded-full text-black hover:bg-indigo-500 hover:text-white transition-colors"><i class="fas fa-external-link-alt"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-white">Retro Grid</h3>
+                        <p class="text-gray-400 text-sm mb-4">A cyberpunk styled puzzle game built with Canvas API.</p>
+                        <div class="flex gap-2">
+                            <span class="text-xs font-medium px-2 py-1 rounded bg-pink-500/20 text-pink-300">Canvas</span>
+                            <span class="text-xs font-medium px-2 py-1 rounded bg-pink-500/20 text-pink-300">JS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 px-4 relative overflow-hidden">
+        <!-- Background Glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-indigo-600 rounded-full mix-blend-multiply filter blur-[128px] opacity-20"></div>
+
+        <div class="max-w-4xl mx-auto relative z-10 text-center reveal">
+            <h2 class="text-3xl md:text-5xl font-bold mb-8">Let's Work <span class="text-gradient">Together</span></h2>
+            <p class="text-gray-400 mb-12 max-w-xl mx-auto">Have a project in mind? Want to discuss the latest tech? Or just want to say hi? Drop me a message.</p>
+            
+            <div class="glass p-8 rounded-2xl md:p-12">
+                <form class="space-y-6 text-left">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Name</label>
+                            <input type="text" class="w-full bg-black/20 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors" placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Email</label>
+                            <input type="email" class="w-full bg-black/20 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors" placeholder="john@example.com">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Message</label>
+                        <textarea rows="4" class="w-full bg-black/20 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition-colors" placeholder="Tell me about your project..."></textarea>
+                    </div>
+                    <button type="button" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 rounded-lg hover:opacity-90 transition-opacity">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+
+            <div class="flex justify-center gap-8 mt-12">
+                <a href="#" class="text-gray-400 hover:text-white transition-colors text-2xl"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors text-2xl"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-gray-400 hover:text-blue-600 transition-colors text-2xl"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-gray-400 hover:text-pink-500 transition-colors text-2xl"><i class="fab fa-dribbble"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+        <p>&copy; 2024 Alex Morgan. Made with Three.js & Tailwind.</p>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        /**
+         * 1. Three.js Background Animation
+         */
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            // Camera
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 60; // Spread range
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            // Material
+            const material = new THREE.PointsMaterial({
+                size: 0.04,
+                color: 0x6366f1, // Indigo color
+                transparent: true,
+                opacity: 0.8,
+            });
+            
+            // Mesh
+            const particlesMesh = new THREE.Points(particlesGeometry, material);
+            scene.add(particlesMesh);
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+
+            // Animate
+            const clock = new THREE.Clock();
+
+            const animate = () => {
+                const elapsedTime = clock.getElapsedTime();
+
+                // Rotate entire system slowly
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                particlesMesh.rotation.x = elapsedTime * 0.02;
+
+                // Mouse interactivity ease
+                particlesMesh.rotation.y += mouseX * 0.05;
+                particlesMesh.rotation.x += mouseY * 0.05;
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            };
+
+            animate();
+
+            // Event Listeners
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = event.clientX / window.innerWidth - 0.5;
+                mouseY = event.clientY / window.innerHeight - 0.5;
+            });
+        };
+
+        /**
+         * 2. Vanilla JS 3D Tilt Effect for Cards
+         */
+        const initTiltEffect = () => {
+            const cards = document.querySelectorAll('.tilt-card, .tilt-card-project');
+
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = ((y - centerY) / centerY) * -10; // Max rotation deg
+                    const rotateY = ((x - centerX) / centerX) * 10;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0) rotateY(0)`;
+                });
+            });
+        };
+
+        /**
+         * 3. Scroll Reveal Animation
+         */
+        const initScrollReveal = () => {
+            const reveals = document.querySelectorAll('.reveal');
+
+            const revealOnScroll = () => {
+                const windowHeight = window.innerHeight;
+                const elementVisible = 150;
+
+                reveals.forEach((reveal) => {
+                    const elementTop = reveal.getBoundingClientRect().top;
+                    if (elementTop < windowHeight - elementVisible) {
+                        reveal.classList.add('active');
+                    }
+                });
+            };
+
+            window.addEventListener('scroll', revealOnScroll);
+            revealOnScroll(); // Trigger once on load
+        };
+
+        // Initialize Everything
+        window.onload = () => {
+            initThreeJS();
+            initTiltEffect();
+            initScrollReveal();
+        };
+
+    </script>
+</body>
+</html>
